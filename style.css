@@ -1,0 +1,51 @@
+/* Configurações Visuais Personalizadas */
+.hidden { display: none; }
+
+.active-tab { 
+    border-bottom: 4px solid #2563eb; 
+    color: #2563eb; 
+    font-weight: bold; 
+}
+
+/* Remove setas de inputs de número */
+input::-webkit-outer-spin-button, 
+input::-webkit-inner-spin-button { 
+    -webkit-appearance: none; 
+    margin: 0; 
+}
+input[type=number] { -moz-appearance: textfield; }
+
+/* Animação do Alerta */
+#infobox { 
+    transition: all 0.4s ease; 
+    top: -150px; 
+}
+#infobox.show { top: 10px; }
+
+/* Menu Lateral */
+.admin-nav-active { 
+    border-left: 4px solid #3b82f6; 
+    background: #1e293b; 
+    color: #3b82f6; 
+}
+
+/* Efeito de Vidro no Modal */
+.modal-blur { 
+    backdrop-filter: blur(4px); 
+    background-color: rgba(0,0,0,0.4); 
+}
+
+/* Tabelas Responsivas */
+.table-container { 
+    width: 100%; 
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch; 
+    border-radius: 0.75rem; 
+}
+table { min-width: 600px; width: 100%; }
+
+@media (max-width: 640px) {
+    .login-card { padding: 1.5rem !important; }
+    #infobox { width: 95%; font-size: 0.8rem; }
+    h2 { font-size: 1.25rem !important; }
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Neuro Conecta - Painel Administrativo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
+
+    <div id="delete-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 modal-blur">
+        <div class="bg-white rounded-xl shadow-2xl p-6 max-w-[300px] w-full text-center border border-slate-100">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3 class="text-base font-bold mb-1">Excluir registro?</h3>
+            <p class="text-xs text-slate-500 mb-6">Esta ação não pode ser desfeita.</p>
+            <div class="flex gap-2">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 text-xs bg-slate-100 text-slate-600 font-bold rounded-lg uppercase">Voltar</button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 text-xs bg-red-600 text-white font-bold rounded-lg shadow-md shadow-red-100 uppercase">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="infobox" class="fixed left-1/2 -translate-x-1/2 z-[200] p-4 rounded-lg shadow-xl flex items-center gap-3 w-[90%] max-w-[350px] bg-white border border-slate-200">
+        <i id="info-icon" class="fas"></i>
+        <span id="info-message" class="font-medium text-sm text-center flex-1"></span>
+    </div>
+
+    <section id="login-section" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200 p-6 sm:p-10 login-card">
+            <div class="flex justify-center mb-6">
+                <img src="image_10.png" alt="NeuroConecta" class="w-28 sm:w-40 h-auto rounded-xl shadow-md">
+            </div>
+
+            <div id="tab-container" class="flex border-b bg-slate-100 mb-6 rounded-lg overflow-hidden text-[10px] sm:text-xs">
+                <button onclick="switchLoginTab('paciente')" id="tab-paciente" class="flex-1 py-3 active-tab uppercase tracking-wider">Paciente</button>
+                <button onclick="switchLoginTab('profissional')" id="tab-profissional" class="flex-1 py-3 text-slate-500 uppercase tracking-wider">Profissional</button>
+                <button onclick="switchLoginTab('dono')" id="tab-dono" class="flex-1 py-3 text-slate-500 uppercase tracking-wider">Dono</button>
+            </div>
+            
+            <form onsubmit="handleAuth(event)" class="space-y-3">
+                <div id="paciente-fields" class="space-y-3">
+                    <div id="register-only-fields" class="hidden space-y-3">
+                        <input type="text" id="reg-nome" placeholder="Nome Completo" oninput="soLetras(this)" class="w-full p-3 border border-slate-200 rounded-lg outline-none text-sm">
+                        <input type="text" id="reg-cpf" placeholder="CPF" maxlength="14" oninput="mascaraCPF(this)" class="w-full p-3 border border-slate-200 rounded-lg outline-none text-sm">
+                        
+                        <div class="flex gap-2 text-sm">
+                            <div class="flex-1">
+                                <label class="text-[9px] font-bold text-slate-400 block mb-1 uppercase">Nascimento</label>
+                                <input type="date" id="reg-nascimento" onchange="calcularIdade(this.value, 'reg-idade-auto')" class="w-full p-2.5 border border-slate-200 rounded-lg outline-none bg-white text-xs">
+                            </div>
+                            <div class="w-20">
+                                <label class="text-[9px] font-bold text-slate-400 block mb-1 uppercase">Idade</label>
+                                <input type="text" id="reg-idade-auto" placeholder="--" readonly class="w-full p-2.5 border border-slate-200 rounded-lg bg-slate-50 text-center outline-none text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <input type="number" id="reg-numero" placeholder="Telefone" class="w-full p-3 border border-slate-200 rounded-lg outline-none text-sm">
+                        <input type="text" id="reg-endereco" placeholder="Endereço" class="w-full p-3 border border-slate-200 rounded-lg outline-none text-sm">
+                        <input type="text" id="reg-cidade" placeholder="Cidade" class="w-full p-3 border border-slate-200 rounded-lg outline-none text-sm">
+                        
+                        <div class="flex gap-2">
+                            <input type="text" id="cep-input" placeholder="CEP" maxlength="8" oninput="soNumeros(this)" class="flex-1 p-3 border border-slate-200 rounded-lg outline-none text-sm">
+                            <button type="button" onclick="getLocation()" class="px-4 bg-blue-50 text-blue-600 border border-blue-100 rounded-lg" title="Usar GPS"><i class="fas fa-location-crosshairs"></i></button>
+                        </div>
+                    </div>
+                    <input type="text" id="login-id-input" placeholder="CPF" class="w-full p-3 border border-slate-200 rounded-lg outline-none text-sm">
+                </div>
+
+                <input type="password" id="password-input" placeholder="Senha" class="w-full p-3 border border-slate-200 rounded-lg outline-none text-sm" required>
+                <button type="submit" id="btn-submit" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-lg text-sm shadow-lg uppercase">Entrar</button>
+            </form>
+            <p id="toggle-register-text" class="mt-6 text-center text-xs text-slate-500">Não tem conta? <a href="#" onclick="toggleRegister()" id="toggle-link" class="text-blue-600 font-bold">Crie aqui</a></p>
+        </div>
+    </section>
+
+    <div id="dashboard-section" class="hidden min-h-screen flex flex-col lg:flex-row">
+        <aside class="w-full lg:w-64 bg-slate-900 text-white flex flex-row lg:flex-col p-3 lg:p-6 justify-between lg:justify-start lg:space-y-6 sticky top-0 z-50">
+            <h1 class="text-base lg:text-xl font-black text-blue-400 uppercase tracking-tighter">Neuro Conecta</h1>
+            <nav id="nav-dono" class="hidden flex lg:flex-col items-center lg:items-start gap-1 lg:flex-1">
+                <button onclick="showAdminTab('pacientes')" id="btn-nav-pacientes" class="text-[10px] lg:text-sm lg:w-full text-left p-2 lg:p-3 rounded-lg admin-nav-active"><i class="fas fa-user-injured mr-1 lg:mr-2"></i> <span class="hidden sm:inline">Pacientes</span></button>
+                <button onclick="showAdminTab('criar-prof')" id="btn-nav-prof" class="text-[10px] lg:text-sm lg:w-full text-left p-2 lg:p-3 rounded-lg hover:bg-slate-800 text-slate-400"><i class="fas fa-user-md mr-1 lg:mr-2"></i> <span class="hidden sm:inline">Profissionais</span></button>
+            </nav>
+            <button onclick="location.reload()" class="text-red-400 p-2 lg:p-3 text-[10px] lg:text-sm"><i class="fas fa-sign-out-alt"></i> <span class="hidden lg:inline font-bold uppercase">Sair</span></button>
+        </aside>
+
+        <main class="flex-1 p-4 lg:p-10 bg-white">
+            <div id="view-pacientes" class="admin-content hidden">
+                <h2 class="text-xl lg:text-3xl font-extrabold text-slate-800 mb-6">Lista de Pacientes</h2>
+                <div class="table-container border border-slate-100 shadow-sm">
+                    <table>
+                        <thead class="bg-slate-50 border-b uppercase font-bold text-slate-400 text-[10px]">
+                            <tr>
+                                <th class="p-4">Nome</th>
+                                <th class="p-4">CPF</th>
+                                <th class="p-4">Idade</th>
+                                <th class="p-4 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-pacientes" class="divide-y divide-slate-50"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="view-criar-prof" class="admin-content hidden">
+                <h2 class="text-xl lg:text-3xl font-extrabold text-slate-800 mb-6">Cadastrar Profissionais</h2>
+                <div class="max-w-4xl bg-slate-50 p-4 lg:p-8 rounded-2xl border mb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                    <input type="text" id="new-prof-nome" placeholder="Nome Completo" oninput="soLetras(this)" class="sm:col-span-2 lg:col-span-3 p-3 border rounded-lg">
+                    <input type="text" id="new-prof-cpf" placeholder="CPF" maxlength="14" oninput="mascaraCPF(this)" class="p-3 border rounded-lg">
+                    <input type="text" id="new-prof-codigo" placeholder="ID Acesso" class="p-3 border-2 border-blue-200 rounded-lg font-bold">
+                    <input type="password" id="new-prof-senha" placeholder="Senha" class="p-3 border-2 border-blue-200 rounded-lg">
+                    <button onclick="salvarProfissional()" class="sm:col-span-2 lg:col-span-3 bg-blue-600 text-white font-black py-4 rounded-xl mt-2 uppercase">Salvar Profissional</button>
+                </div>
+                <div class="table-container border">
+                    <table>
+                        <thead class="bg-slate-50 border-b uppercase font-bold text-slate-400 text-[10px]">
+                            <tr><th class="p-3">Nome</th><th class="p-3">CPF</th><th class="p-3">ID</th><th class="p-3 text-center">Ações</th></tr>
+                        </thead>
+                        <tbody id="table-profissionais" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
